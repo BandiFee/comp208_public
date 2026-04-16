@@ -1,0 +1,74 @@
+events {
+
+}
+
+http {
+    # your nginx base directory
+    include /opt/homebrew/etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    server {
+        # port
+        listen 5173;
+        # domain/
+        server_name sitrip.example.com;
+
+        # Frontend Path
+        root /Users/bandifee/PhpstormProjects/comp_208/frontend/dist;
+        index index.html;
+
+        # Frontend
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        # Backend
+        location ^~ /api/ {
+            # Backend Path
+            alias /Users/bandifee/PhpstormProjects/comp_208/backend/public/;
+            try_files $uri $uri/ @laravel;
+        }
+
+        # Frontend (Fast CGI)
+        location @laravel {
+            # Nginx Fast CGI (Usually nginx base path)
+            include /opt/homebrew/etc/nginx/fastcgi_params;
+            # Backend Socket
+            fastcgi_pass unix:/opt/homebrew/var/run/php-fpm.sock;
+
+            # Backend Path
+            fastcgi_param SCRIPT_FILENAME /Users/bandifee/PhpstormProjects/comp_208/backend/public/index.php;
+            fastcgi_param DOCUMENT_ROOT /Users/bandifee/PhpstormProjects/comp_208/backend/public;
+        }
+
+        error_page 404 /404.html;
+
+        # Deny other php access
+        location ~ \.php$ {
+            return 404;
+        }
+
+        # Deny Sensitive File
+        location ~* (\.user.ini|\.htaccess|\.htpasswd|\.env.*|\.project|\.bashrc|\.bash_profile|\.bash_logout|\.DS_Store|\.gitignore|\.gitattributes|LICENSE|README\.md|CLAUDE\.md|CHANGELOG\.md|CHANGELOG|CONTRIBUTING\.md|TODO\.md|FAQ\.md|composer\.json|composer\.lock|package(-lock)?\.json|yarn\.lock|pnpm-lock\.yaml|\.\w+~|\.swp|\.swo|\.bak(up)?|\.old|\.tmp|\.temp|\.log|\.sql(\.gz)?|docker-compose\.yml|docker\.env|Dockerfile|\.csproj|\.sln|Cargo\.toml|Cargo\.lock|go\.mod|go\.sum|phpunit\.xml|phpunit\.xml|pom\.xml|build\.gradl|pyproject\.toml|requirements\.txt|application(-\w+)?\.(ya?ml|properties))$
+        {
+            return 404;
+        }
+
+        # Deny Sensitive Directory
+        location ~* /(\.git|\.svn|\.bzr|\.vscode|\.claude|\.idea|\.ssh|\.github|\.npm|\.yarn|\.pnpm|\.cache|\.husky|\.turbo|\.next|\.nuxt|node_modules|runtime)/ {
+            return 404;
+        }
+
+        # Static Files Cache
+        location ~* \.(jpg|jpeg|png|gif|bmp|swf)$ {
+            expires 30d;
+            access_log off;
+        }
+
+        # Static Files Cache
+        location ~* \.(js|css)$ {
+            expires 12h;
+            access_log off;
+        }
+    }
+}

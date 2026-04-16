@@ -1,0 +1,48 @@
+@import './base.css';
+
+:root,
+html {
+    color-scheme: light;
+}
+
+input,
+textarea,
+select,
+button {
+    color-scheme: light;
+}
+
+html,
+body,
+#app {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+html,
+body {
+    background: #f5f7fb;
+}
+
+body {
+    display: block;
+}
+
+#app {
+    max-width: none;
+    padding: 0;
+    font-weight: normal;
+    background: #f5f7fb;
+}
+
+@media (min-width: 1024px) {
+    body {
+        display: block;
+    }
+
+    #app {
+        display: block;
+    }
+}
